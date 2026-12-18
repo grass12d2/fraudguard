@@ -1,6 +1,16 @@
 
 import "dotenv/config";
 
+// Значение для app.set("trust proxy"): "true"/"false" → boolean,
+// число → количество доверенных прокси; пусто или мусор → 0 (не доверять)
+function parseTrustProxy(value: string | undefined): boolean | number {
+  const v = (value ?? "").trim().toLowerCase();
+  if (v === "true") return true;
+  if (v === "false" || v === "") return 0;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? n : 0;
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 3000),
 
@@ -31,8 +41,9 @@ export const config = {
   smtpPort:
     Number(process.env.SMTP_PORT ?? 1025),
 
-  trustProxy:
-    Number(process.env.TRUST_PROXY ?? 0),
+  // Число доверенных прокси перед приложением (1 — nginx).
+  // Значения "true"/"false" Express тоже понимает, а Number("true") дал бы NaN
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 
   adminEmail:
     process.env.ADMIN_EMAIL ?? "admin@fraudguard.local",

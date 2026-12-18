@@ -40,6 +40,7 @@ services:
     build: ../server
     environment:
       NODE_ENV: production
+      TZ: Europe/Moscow              # правило NIGHT_TIME считает часы по местному времени
       DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       JWT_SECRET: ${JWT_SECRET}

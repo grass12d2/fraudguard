@@ -1,0 +1,14 @@
+# Контекст сборки образа nginx — корень проекта (deploy/docker-compose.yml: context: ..).
+# В контекст не должны попадать секреты, зависимости и артефакты сборки
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+.git
+.DS_Store
+**/.DS_Store
+deploy/nginx/certs
+server
+scripts
