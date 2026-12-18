@@ -9,7 +9,10 @@ export default function Protected({ children }: ProtectedProps) {
   const { user, loading, error, sessionExpired, refresh } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  // Заглушка только при первой проверке сессии: при фоновом обновлении
+  // (refresh после перевода или включения 2FA) страница не размонтируется
+  // и не теряет своё состояние
+  if (loading && !user) {
     return (
       <main className="auth-page">
         <p className="loading">Проверка сессии...</p>
