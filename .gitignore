@@ -31,3 +31,5 @@ pnpm-debug.log*
 
 # TypeScript
 *.tsbuildinfo
+# Сертификаты учебного стенда
+deploy/nginx/certs/

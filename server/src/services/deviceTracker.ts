@@ -5,8 +5,16 @@ import { pool } from "../db.js";
 import { redis } from "../redis.js";
 import { logEvent } from "./securityEvents.js";
 
+// Идентификатор устройства от клиента: браузер присылает SHA-256 (64 hex),
+// скрипты проверки — короткие метки. Допускаются только безопасные символы.
+const DEVICE_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+
+export function isValidDeviceId(value: string | undefined): value is string {
+    return typeof value === "string" && DEVICE_ID_RE.test(value);
+}
+
 // Создание серверного отпечатка устройства
-function createDeviceFingerprint(
+export function createDeviceFingerprint(
     clientFingerprint: string,
     userAgent: string,
 ): string {
@@ -16,7 +24,7 @@ function createDeviceFingerprint(
 }
 
 // Определение подсети IPv4 /24
-function getNetwork(ip: string): string | null {
+export function getNetwork(ip: string): string | null {
     const normalizedIp = ip.replace(/^::ffff:/, "");
 
     const parts = normalizedIp.split(".");

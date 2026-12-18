@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api";
+import AuthHeader from "../components/AuthHeader";
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -35,17 +36,25 @@ export default function VerifyEmail() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>Подтверждение электронной почты</h1>
+        <AuthHeader title="Подтверждение почты" />
 
-        {!message && !displayError && (
-          <p>Проверка ссылки...</p>
-        )}
+        <div className="stack">
+          {!message && !displayError && (
+            <p className="alert alert-info">Проверка ссылки...</p>
+          )}
 
-        {message && <p role="status">{message}</p>}
+          {message && <p className="alert alert-success" role="status">{message}</p>}
 
-        {displayError && (
-          <p role="alert">{displayError}</p>
-        )}
+          {displayError && (
+            <p className="alert alert-error" role="alert">{displayError}</p>
+          )}
+
+          {(message || displayError) && (
+            <Link className="btn btn-primary btn-block" to="/login">
+              Перейти ко входу
+            </Link>
+          )}
+        </div>
       </section>
     </main>
   );

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { api, ApiError } from "../api";
 import { useAuth } from "../context/auth-context";
+import { ShieldIcon } from "../components/Icons";
 
 interface SetupResponse {
   message: string;
@@ -98,117 +99,104 @@ export default function Security() {
     }
   }
 
+  const enabled = Boolean(user?.totp_enabled);
+
   return (
-    <main className="auth-page">
-      <section className="auth-card">
+    <div className="page">
+      <header className="page-head">
         <h1>Безопасность</h1>
+        <p>Двухфакторная аутентификация (2FA) учётной записи</p>
+      </header>
 
-        <p>
-          Управление двухфакторной аутентификацией (2FA)
-          вашей учётной записи FraudGuard.
-        </p>
+      {message && <p className="alert alert-success" role="status">{message}</p>}
+      {error && <p className="alert alert-error" role="alert">{error}</p>}
 
-        {user?.totp_enabled ? (
-          <>
-            <div className="security-status">
-              <strong>2FA включена</strong>
-              <p>
-                Ваша учётная запись защищена двухфакторной
-                аутентификацией.
-              </p>
-            </div>
-
+      <section className="card">
+        <div className={`status-box ${enabled ? "is-on" : "is-off"}`}>
+          <span className="status-icon">
+            <ShieldIcon />
+          </span>
+          <div>
+            <strong>{enabled ? "2FA включена" : "2FA не включена"}</strong>
             <p>
-              Для проверки работы 2FA выйдите из системы
-              и выполните вход повторно.
+              {enabled
+                ? "Учётная запись защищена: при входе и подозрительных переводах запрашивается код из приложения."
+                : "Включите 2FA, чтобы подтверждать подозрительные переводы самостоятельно и защитить вход."}
             </p>
+          </div>
+        </div>
 
+        {enabled ? (
+          <div className="card-actions">
+            <p className="muted">
+              Чтобы проверить 2FA, выйдите и выполните вход повторно.
+            </p>
             <button
               type="button"
+              className="btn btn-secondary"
               onClick={() => void handleLogout()}
               disabled={loading}
             >
               {loading ? "Выход..." : "Выйти из системы"}
             </button>
-          </>
+          </div>
+        ) : !qrCode ? (
+          <div className="card-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void handleSetup()}
+              disabled={loading}
+            >
+              {loading ? "Подготовка..." : "Настроить 2FA"}
+            </button>
+          </div>
         ) : (
-          <>
-            <div className="security-status">
-              <strong>2FA не включена</strong>
-              <p>
-                Включите двухфакторную аутентификацию,
-                чтобы повысить безопасность учётной записи.
-              </p>
-            </div>
+          <div className="setup">
+            <ol className="steps">
+              <li>Откройте приложение-аутентификатор и отсканируйте QR-код.</li>
+              <li>Введите шестизначный код, который покажет приложение.</li>
+            </ol>
 
-            {!qrCode ? (
-              <button
-                type="button"
-                onClick={() => void handleSetup()}
-                disabled={loading}
-              >
-                {loading ? "Подготовка..." : "Настроить 2FA"}
-              </button>
-            ) : (
-              <>
-                <p>
-                  Откройте приложение-аутентификатор
-                  и отсканируйте QR-код.
-                </p>
+            <div className="setup-body">
+              <div className="qr">
+                <img src={qrCode} alt="QR-код для настройки 2FA" />
+              </div>
 
-                <div className="qr-code-container">
-                  <img
-                    src={qrCode}
-                    alt="QR-код для настройки 2FA"
+              <form className="form" onSubmit={handleEnable}>
+                <div className="field">
+                  <label className="field-label" htmlFor="totp-code">
+                    Код подтверждения
+                  </label>
+                  <input
+                    id="totp-code"
+                    className="input input-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="000000"
+                    value={code}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    required
                   />
                 </div>
 
-                <p>
-                  После сканирования введите шестизначный
-                  код из приложения.
-                </p>
-
-                <form onSubmit={handleEnable}>
-                  <div>
-                    <label htmlFor="totp-code">
-                      Код подтверждения
-                    </label>
-
-                    <input
-                      id="totp-code"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      pattern="[0-9]{6}"
-                      maxLength={6}
-                      placeholder="000000"
-                      value={code}
-                      onChange={(e) =>
-                        setCode(
-                          e.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 6),
-                        )
-                      }
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading || code.length !== 6}
-                  >
-                    {loading ? "Проверка..." : "Подтвердить и включить 2FA"}
-                  </button>
-                </form>
-              </>
-            )}
-          </>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-block"
+                  disabled={loading || code.length !== 6}
+                >
+                  {loading ? "Проверка..." : "Включить 2FA"}
+                </button>
+              </form>
+            </div>
+          </div>
         )}
-
-        {message && <p role="status">{message}</p>}
-        {error && <p role="alert">{error}</p>}
       </section>
-    </main>
+    </div>
   );
 }

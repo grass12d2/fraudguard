@@ -6,15 +6,13 @@ interface ProtectedProps {
 }
 
 export default function Protected({ children }: ProtectedProps) {
-  const { user, loading, error, refresh } = useAuth();
+  const { user, loading, error, sessionExpired, refresh } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return (
       <main className="auth-page">
-        <section className="auth-card">
-          <p>Проверка сессии...</p>
-        </section>
+        <p className="loading">Проверка сессии...</p>
       </main>
     );
   }
@@ -23,16 +21,19 @@ export default function Protected({ children }: ProtectedProps) {
     return (
       <main className="auth-page">
         <section className="auth-card">
-          <h1>Ошибка подключения</h1>
+          <h1 className="auth-title">Ошибка подключения</h1>
 
-          <p role="alert">{error}</p>
+          <div className="stack">
+            <p className="alert alert-error" role="alert">{error}</p>
 
-          <button
-            type="button"
-            onClick={() => void refresh()}
-          >
-            Повторить
-          </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-block"
+              onClick={() => void refresh()}
+            >
+              Повторить
+            </button>
+          </div>
         </section>
       </main>
     );
@@ -43,7 +44,7 @@ export default function Protected({ children }: ProtectedProps) {
       <Navigate
         to="/login"
         replace
-        state={{ from: location }}
+        state={{ from: location, expired: sessionExpired }}
       />
     );
   }

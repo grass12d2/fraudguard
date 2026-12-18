@@ -9,7 +9,7 @@ import { config } from "../config.js";
 import { redis } from "../redis.js";
 import { ah } from "../util.js";
 import { logEvent } from "../services/securityEvents.js";
-import { completeLogin } from "../services/deviceTracker.js";
+import { completeLogin, isValidDeviceId } from "../services/deviceTracker.js";
 
 import {
     isAccountLocked,
@@ -370,8 +370,7 @@ authRouter.post(
             const fingerprint = req.get("X-Device-Id");
 
             if (
-                !fingerprint ||
-                !/^[a-f0-9]{64}$/i.test(fingerprint)
+                !isValidDeviceId(fingerprint)
             ) {
                 return res.status(400).json({
                     error: "Некорректный идентификатор устройства",
@@ -393,8 +392,7 @@ authRouter.post(
         const fingerprint = req.get("X-Device-Id");
 
         if (
-            !fingerprint ||
-            !/^[a-f0-9]{64}$/i.test(fingerprint)
+            !isValidDeviceId(fingerprint)
         ) {
             return res.status(400).json({
                 error: "Некорректный идентификатор устройства",
@@ -470,8 +468,7 @@ authRouter.post(
         const fingerprint = req.get("X-Device-Id");
 
         if (
-            !fingerprint ||
-            !/^[a-f0-9]{64}$/i.test(fingerprint) ||
+            !isValidDeviceId(fingerprint) ||
             claims.fp !== fingerprint
         ) {
             return res.status(401).json({

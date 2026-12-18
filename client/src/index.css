@@ -1,43 +1,228 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+/* ========================================
+   ДИЗАЙН-ТОКЕНЫ И БАЗОВЫЕ СТИЛИ
+======================================== */
 
 :root {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #e8eef8;
-  background: #081426;
+  /* Поверхности */
+  --bg: #071222;
+  --surface: #0d1b2e;
+  --surface-2: #11233a;
+  --surface-3: #162b45;
+  --overlay: rgba(2, 8, 20, 0.6);
+
+  /* Границы */
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+
+  /* Текст */
+  --text: #e6edf7;
+  --text-strong: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  /* Акцент и состояния */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-text: #93c5fd;
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.13);
+  --warning: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.13);
+  --critical: #dc2626;
+  --on-accent: #ffffff;
+
+  /* Производные оттенки (переопределяются в светлой теме) */
+  --accent-border: rgba(59, 130, 246, 0.3);
+  --success-border: rgba(16, 185, 129, 0.28);
+  --warning-border: rgba(245, 158, 11, 0.28);
+  --danger-border: rgba(239, 68, 68, 0.28);
+  --success-text: #6ee7b7;
+  --danger-text: #fca5a5;
+  --neutral-text: #cbd5e1;
+  --neutral-soft: rgba(148, 163, 184, 0.14);
+  --hover: rgba(148, 163, 184, 0.1);
+  --hover-faint: rgba(148, 163, 184, 0.04);
+  --border-hover: rgba(148, 163, 184, 0.4);
+  --secondary-hover: #1b3352;
+  --input-bg: #071222;
+  --chip-active: #162b45;
+  --chip-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --navbar-bg: rgba(10, 22, 40, 0.92);
+  --drawer-shadow: 16px 0 40px rgba(0, 0, 0, 0.45);
+  --balance-glow: rgba(59, 130, 246, 0.22);
+  --glow-1: rgba(37, 99, 235, 0.18);
+  --glow-2: rgba(16, 185, 129, 0.07);
+
+  /* Геометрия */
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --control-h: 44px;
+  --control-h-sm: 34px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.18);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.4);
+  --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.35);
+
+  /* Каркас */
+  --navbar-h: 72px;
+  --sidebar-w: 240px;
+  --gutter: 32px;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  font-optical-sizing: auto;
-  font-weight: 400;
 }
 
-* {
+/* Светлая тема: меняются только цветовые токены */
+:root[data-theme="light"] {
+  --bg: #f2f5fa;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --surface-3: #e8eef6;
+  --overlay: rgba(15, 23, 42, 0.35);
+
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  --text: #1e293b;
+  --text-strong: #0f172a;
+  --text-muted: #5b6b82;
+  --text-faint: #8492a6;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.09);
+  --accent-text: #1d4ed8;
+  --success: #059669;
+  --success-soft: rgba(16, 185, 129, 0.11);
+  --warning: #b45309;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+  --danger: #dc2626;
+  --danger-soft: rgba(239, 68, 68, 0.09);
+
+  --accent-border: rgba(37, 99, 235, 0.22);
+  --success-border: rgba(5, 150, 105, 0.25);
+  --warning-border: rgba(180, 83, 9, 0.25);
+  --danger-border: rgba(220, 38, 38, 0.22);
+  --success-text: #047857;
+  --danger-text: #b91c1c;
+  --neutral-text: #475569;
+  --neutral-soft: rgba(100, 116, 139, 0.12);
+  --hover: rgba(15, 23, 42, 0.05);
+  --hover-faint: rgba(15, 23, 42, 0.025);
+  --border-hover: rgba(15, 23, 42, 0.28);
+  --secondary-hover: #dce4ef;
+  --input-bg: #ffffff;
+  --chip-active: #ffffff;
+  --chip-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+  --navbar-bg: rgba(255, 255, 255, 0.88);
+  --drawer-shadow: 16px 0 40px rgba(15, 23, 42, 0.14);
+  --balance-glow: rgba(37, 99, 235, 0.1);
+  --glow-1: rgba(37, 99, 235, 0.1);
+  --glow-2: rgba(16, 185, 129, 0.06);
+
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.25);
+
+  color-scheme: light;
+}
+
+/* Плавная смена темы */
+body,
+.navbar,
+.card,
+.stat,
+.auth-card {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.2s;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html {
-  min-width: 320px;
-  min-height: 100%;
-}
-
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
+  color: inherit;
 }
 
 button {
   cursor: pointer;
 }
 
-#root {
-  min-height: 100vh;
-  width: 100%;
+a {
+  color: var(--accent-text);
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --navbar-h: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }

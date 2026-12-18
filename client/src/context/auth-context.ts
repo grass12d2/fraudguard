@@ -5,6 +5,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   error: string | null;
+  sessionExpired: boolean;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
 }

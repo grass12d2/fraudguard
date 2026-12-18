@@ -11,6 +11,12 @@ export class ApiError extends Error {
     }
 }
 
+// Событие истечения сессии: AuthProvider сбрасывает пользователя
+export const SESSION_EXPIRED_EVENT = "fg:session-expired";
+
+// Эндпоинты, где 401 означает неверные данные, а не истёкшую сессию
+const AUTH_ENTRY_PATHS = ["/auth/login", "/auth/register", "/auth/verify-email", "/auth/me"];
+
 export async function api<T>(
     path: string,
     options: { method?: string; body?: unknown } = {}
@@ -31,6 +37,13 @@ export async function api<T>(
     const data = (await res.json().catch(() => ({}))) as T & {
         error?: string;
     };
+
+    if (
+        res.status === 401 &&
+        !AUTH_ENTRY_PATHS.some((entry) => path.startsWith(entry))
+    ) {
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
 
     if (!res.ok) {
         throw new ApiError(

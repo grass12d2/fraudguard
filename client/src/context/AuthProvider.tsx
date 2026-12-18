@@ -4,7 +4,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { api, ApiError } from "../api";
+import { api, ApiError, SESSION_EXPIRED_EVENT } from "../api";
 import { AuthContext } from "./auth-context";
 
 export interface AuthUser {
@@ -24,6 +24,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const response = await api<{ user: AuthUser }>("/auth/me");
       setUser(response.user);
+      setSessionExpired(false);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setUser(null);
@@ -54,6 +56,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     setUser(null);
     setError(null);
+    setSessionExpired(false);
+  }, []);
+
+  // Токен доступа истёк во время работы: сбрасываем сессию
+  useEffect(() => {
+    function onExpired() {
+      setUser(null);
+      setSessionExpired(true);
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
   useEffect(() => {
@@ -94,7 +108,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, refresh, logout }}
+      value={{ user, loading, error, sessionExpired, refresh, logout }}
     >
       {children}
     </AuthContext.Provider>

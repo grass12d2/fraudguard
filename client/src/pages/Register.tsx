@@ -1,14 +1,18 @@
-
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
+
 import { api, ApiError } from "../api";
+import AuthHeader from "../components/AuthHeader";
+import PasswordInput from "../components/PasswordInput";
+import { CheckIcon, DotIcon } from "../components/Icons";
 
 const rules: [RegExp, string][] = [
-  [/.{10,}/, "не менее 10 символов"],
-  [/[a-z]/, "строчная буква"],
-  [/[A-Z]/, "заглавная буква"],
-  [/\d/, "цифра"],
-  [/[^A-Za-z0-9]/, "спецсимвол"],
+  [/.{10,}/, "Не менее 10 символов"],
+  [/[a-z]/, "Строчная буква"],
+  [/[A-Z]/, "Заглавная буква"],
+  [/\d/, "Цифра"],
+  [/[^A-Za-z0-9]/, "Спецсимвол"],
 ];
 
 export default function Register() {
@@ -18,9 +22,8 @@ export default function Register() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const failed = rules
-    .filter(([re]) => !re.test(password))
-    .map(([, text]) => text);
+  const checks = rules.map(([re, text]) => ({ text, ok: re.test(password) }));
+  const allOk = checks.every((c) => c.ok);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,9 +39,7 @@ export default function Register() {
 
       setMessage(res.message);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Сервер недоступен",
-      );
+      setError(err instanceof ApiError ? err.message : "Сервер недоступен");
     } finally {
       setLoading(false);
     }
@@ -47,56 +48,68 @@ export default function Register() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <h1>Регистрация</h1>
+        <AuthHeader
+          title="Регистрация"
+          subtitle="Создайте учётную запись FraudGuard"
+        />
 
-        <form onSubmit={onSubmit}>
-          <div>
-            <label htmlFor="email">Электронная почта</label>
+        <form className="form" onSubmit={onSubmit}>
+          <div className="field">
+            <label className="field-label" htmlFor="email">
+              Электронная почта
+            </label>
             <input
               id="email"
+              className="input"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
+              placeholder="name@example.com"
               required
             />
           </div>
 
-          <div>
-            <label htmlFor="password">Пароль</label>
-            <input
+          <div className="field">
+            <label className="field-label" htmlFor="password">
+              Пароль
+            </label>
+            <PasswordInput
               id="password"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
+              placeholder="Придумайте пароль"
               maxLength={128}
+              aria-describedby="password-rules"
               required
             />
-          </div>
 
-          <div>
-            <p>Требования к паролю:</p>
-            <ul>
-              {failed.map((requirement) => (
-                <li key={requirement}>{requirement}</li>
+            <ul className="checklist" id="password-rules">
+              {checks.map((c) => (
+                <li key={c.text} className={c.ok ? "is-ok" : undefined}>
+                  {c.ok ? <CheckIcon /> : <DotIcon />}
+                  {c.text}
+                </li>
               ))}
-              {failed.length === 0 && (
-                <li>Все требования выполнены</li>
-              )}
             </ul>
           </div>
 
+          {message && <p className="alert alert-success" role="status">{message}</p>}
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+
           <button
             type="submit"
-            disabled={failed.length > 0 || loading || !email.trim()}
+            className="btn btn-primary btn-block"
+            disabled={!allOk || loading || !email.trim()}
           >
             {loading ? "Отправка..." : "Зарегистрироваться"}
           </button>
         </form>
 
-        {message && <p role="status">{message}</p>}
-        {error && <p role="alert">{error}</p>}
+        <p className="auth-footer">
+          Уже есть аккаунт? <Link to="/login">Войти</Link>
+        </p>
       </section>
     </main>
   );
